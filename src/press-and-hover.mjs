@@ -9,7 +9,8 @@
 // read, and holds no hover), with nested rules read as their full selectors:
 //
 // - every rule whose selector has :hover sits inside a media rule asking for both
-//   (hover: hover) and (pointer: fine);
+//   (hover: hover) and (pointer: fine), or inside one asking for (hover: none): a hover meant to
+//   stay on after a tap, such as a drawing that rises, written for a touch screen on purpose;
 // - every button (button, an input of type submit, button or reset, [role=button]) and every
 //   link drawn as one (a box of its own, not inline, with a background or a border all round,
 //   holding no photo, and on the page: a skip link waits above it until it is focused, and is
@@ -50,6 +51,7 @@ export function findPressAndHover() {
     const text = media.mediaText.replace(/\s+/g, '');
     return text.includes('(hover:hover)') && text.includes('(pointer:fine)');
   };
+  const asksForTouch = (media) => media.mediaText.replace(/\s+/g, '').includes('(hover:none)');
   const sheetName = (rule) => {
     let sheet = rule.parentStyleSheet;
     while (sheet?.parentStyleSheet) sheet = sheet.parentStyleSheet;
@@ -65,7 +67,7 @@ export function findPressAndHover() {
         if (rule.styleSheet) walk(rule.styleSheet.cssRules, mouse);
         continue;
       }
-      const inMouse = mouse || (rule instanceof CSSMediaRule && asksForMouse(rule.media));
+      const inMouse = mouse || (rule instanceof CSSMediaRule && (asksForMouse(rule.media) || asksForTouch(rule.media)));
       if (rule instanceof CSSStyleRule) {
         const selectors = resolve(rule);
         if (!inMouse && rule.selectorText.includes(':hover')) {

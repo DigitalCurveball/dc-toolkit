@@ -27,7 +27,7 @@ async function check(name) {
   return found;
 }
 
-test('hover inside the mouse query, and a press state on each button, a nested rule\'s too, pass', async () => {
+test('hover inside the mouse query or a touch query, and a press state on each button, a nested rule\'s too, pass', async () => {
   const { hover, press } = await check('pass');
   assert.deepEqual(hover, []);
   assert.deepEqual(press, [], 'a text link, a disabled or hidden button, a photo link and a skip link are left out');
