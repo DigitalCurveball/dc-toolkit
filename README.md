@@ -238,7 +238,7 @@ In the Cloudflare dashboard:
 1. **Workers Paid** for the account, if it is not already. Email Sending is not on Workers Free.
 2. **Onboard `forms.<domain>`** under Compute → Email Service → Email Sending → Onboard Domain. A subdomain, never the root domain: onboarding writes a DMARC record, and the root domain's belongs to the email provider. Its records then sit under `forms.` only (`_dmarc.forms.`, `cf-bounce.forms.`); check the root's are untouched. Then turn off **Email preview** in that domain's settings, so Cloudflare keeps no copy of messages.
 3. **Add the owner's inbox** under Email Routing → **Destination Addresses**, never Email Routing's Onboard Domain, which takes the domain's MX records from its email provider. Cloudflare emails the address a link to click.
-4. **Create the Turnstile widget** (Turnstile → Add widget): Managed mode, with the domain and the workers.dev draft address as hostnames. The site key goes in the site's repo; the secret key goes on the Worker under Settings → Variables and Secrets, as a **Secret** named `TURNSTILE_SECRET_KEY`.
+4. **Create the Turnstile widget** (Turnstile → Add widget): Managed mode, with the domain and the workers.dev draft address as hostnames. The site key goes in the site's repo; the secret key goes on the Worker under Settings → **Runtime** variables and secrets, the section at the top, as a **Secret** named `TURNSTILE_SECRET_KEY`. Not the Variables and Secrets section further down the page, under Build, which only the build sees: a secret there leaves the form answering "unavailable" (corpusmedix, 2026-12-01). `npx wrangler secret list --name <worker>` lists the runtime ones; it should show `TURNSTILE_SECRET_KEY`.
 
 In the site's repo:
 
