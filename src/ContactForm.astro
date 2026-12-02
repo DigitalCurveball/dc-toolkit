@@ -22,6 +22,7 @@
 // its look. Its own elements are scoped to this component, so style them from outside with
 // :global(), and pass the site's button class as buttonClass. All the copy is props, from the
 // page's content, so the client edits it in the CMS, but for the errors, which have defaults.
+import Copy from './Copy.astro';
 import { HONEYPOT, LIMITS, TURNSTILE_ACTION } from './contact';
 
 interface Props {
@@ -29,7 +30,8 @@ interface Props {
   emailLabel: string;
   messageLabel: string;
   button: string;
-  /** Where a message goes and what checks it. Keep it true: a check runs when it is sent. */
+  /** Where a message goes and what checks it. Keep it true: a check runs when it is sent. A line
+      of copy (Copy.astro), so [a link](/a/page/) works, such as the privacy policy's. */
   note: string;
   /** Replaces the form once a message has gone. Its heading is an h3: put the form under an h2. */
   sent: { heading: string; text: string };
@@ -76,7 +78,7 @@ const error = {
     <input id={`contact-${HONEYPOT}`} name={HONEYPOT} type="text" tabindex="-1" autocomplete="off" />
   </div>
   <div class="check"></div>
-  <p class="note">{note}{privacy && <>{' '}<a class={linkClass} href={privacy}>Our privacy policy</a> says how we handle what you send.</>}</p>
+  <p class="note"><Copy text={note} />{privacy && <>{' '}<a class={linkClass} href={privacy}>Our privacy policy</a> says how we handle what you send.</>}</p>
   <p class="problem" role="alert"></p>
   {/* One polite region, for each field's error as it appears. */}
   <p class="status" role="status"></p>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 (2026-12-02)
+
+- **The contact form's note is a line of copy** (`Copy.astro`), so `[a link](/a/page/)` and `**bold**` in it work, as a site's own copy of the form allowed: a client's note linked its privacy policy in its own words, which 0.13.0 printed with the brackets. `privacy` still adds the standard sentence after it.
+
 ## 0.13.0 (2026-12-02)
 
 - **A Content Security Policy on every site** (`CSP`, exported; README, "defineSite()"), through Astro's `security.csp`: Astro's hashes, the site's own files, Turnstile and Cloudflare's analytics; style attributes allowed; `blob:` workers and images for the motion library; no objects, no `<base>`, forms only to the site. Middleware leaves the editor (`/keystatic`) out of it, where Keystatic's interface was unstyled under it. Checked before release on digitalcurveball.com's build: every page loaded, scrolled through and pointed at with no violation, Turnstile loading, and the editor's sign-in styled with the middleware and unstyled without it. A site that needs another source spreads `CSP` into its own `security`.
