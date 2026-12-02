@@ -34,7 +34,7 @@
 // per width, since nothing needs lining up, so it is in the report to be looked at all the same.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, basename, join } from 'node:path';
+import { dirname, basename, join, relative, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { writeReport } from '../src/report.mjs';
 import { serve } from '../src/serve.mjs';
@@ -83,10 +83,20 @@ function measure() {
   return { boxes, scrollWidth: document.documentElement.scrollWidth };
 }
 
-const conceptServer = conceptFile ? await serve(dirname(conceptFile)) : null;
+// The concept is served from the nearest folder above it named concepts, or its own folder: a
+// page of the set, public/concepts/pages/<page>.html, loads its fonts and images from ../, which
+// its own folder would leave out, so it rendered in a fallback font (2026-11-30).
+const conceptRoot = (() => {
+  if (!conceptFile) return null;
+  for (let d = dirname(resolve(conceptFile)); d !== dirname(d); d = dirname(d)) {
+    if (basename(d) === 'concepts') return d;
+  }
+  return dirname(resolve(conceptFile));
+})();
+const conceptServer = conceptFile ? await serve(conceptRoot) : null;
 const builtServer = await serve(dir);
 const pages = {
-  concept: conceptServer && `${conceptServer.origin}/${basename(conceptFile)}`,
+  concept: conceptServer && `${conceptServer.origin}/${relative(conceptRoot, resolve(conceptFile)).split(sep).join('/')}`,
   built: new URL(path, builtServer.origin).href,
 };
 // A mistyped --path or concept would otherwise be photographed as the server's "not found".

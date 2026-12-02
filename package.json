@@ -19,6 +19,7 @@
     },
     "./contact": "./src/contact.ts",
     "./email-links": "./src/email-links.ts",
+    "./markdown-email-links": "./src/markdown-email-links.mjs",
     "./EmailLink.astro": "./src/EmailLink.astro",
     "./ContactForm.astro": "./src/ContactForm.astro",
     "./Copy.astro": "./src/Copy.astro",
