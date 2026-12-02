@@ -231,20 +231,18 @@ None of it depends on this code being secret: the binding's limits, Turnstile an
 
 ### Going live
 
-After the domain's DNS is in the Cloudflare account, and before or at launch.
+Before or at launch. Where the client's DNS will be in the Cloudflare account, after it has moved; where it stays with the client, it never is, and the form sends from the sending subdomain of the account's own domain instead (dc-pipeline `docs/launch.md`, step 6).
 
-In the Cloudflare dashboard:
+In Cloudflare:
 
 1. **Workers Paid** for the account, if it is not already. Email Sending is not on Workers Free.
-2. **Onboard `forms.<domain>`** under Compute → Email Service → Email Sending → Onboard Domain. A subdomain, never the root domain: onboarding writes a DMARC record, and the root domain's belongs to the email provider. Its records then sit under `forms.` only (`_dmarc.forms.`, `cf-bounce.forms.`); check the root's are untouched. Then turn off **Email preview** in that domain's settings, so Cloudflare keeps no copy of messages.
-3. **Add the owner's inbox** under Email Routing → **Destination Addresses**, never Email Routing's Onboard Domain, which takes the domain's MX records from its email provider. Cloudflare emails the address a link to click.
-4. **Create the Turnstile widget** (Turnstile → Add widget): Managed mode, with the domain and the workers.dev draft address as hostnames. The site key goes in the site's repo; the secret key goes on the Worker under Settings → **Runtime** variables and secrets, the section at the top, as a **Secret** named `TURNSTILE_SECRET_KEY`. Not the Variables and Secrets section further down the page, under Build, which only the build sees: a secret there leaves the form answering "unavailable" (corpusmedix, 2026-12-01). `npx wrangler secret list --name <worker>` lists the runtime ones; it should show `TURNSTILE_SECRET_KEY`.
+2. **Onboard `forms.<domain>`** under Compute → Email Service → Email Sending → Onboard Domain, in the dashboard: only where the domain's DNS is in the account. A subdomain, never the root domain: onboarding writes a DMARC record, and the root domain's belongs to the email provider. Its records then sit under `forms.` only (`_dmarc.forms.`, `cf-bounce.forms.`); check the root's are untouched. Then turn off **Email preview** in that domain's settings, so Cloudflare keeps no copy of messages. Where the DNS stays the client's, skip this step: the sender is `<slug>@forms.<the account's domain>`, already onboarded.
+3. **The Turnstile widget, its secret and the owner's inbox**: dc-pipeline's `bin/cf-site.sh form <slug> <inbox>`, from the site's repo. It makes the widget, Managed, with the domain and the workers.dev draft address as hostnames; writes its site key into `src/lib/contact.ts`; puts its secret on the Worker's runtime secrets as `TURNSTILE_SECRET_KEY`, never printed; adds the inbox as an Email Routing destination, which Cloudflare emails a link to click; and fails if the Worker has no `TURNSTILE_SECRET_KEY` at the end. By hand, the secret goes under the Worker's Settings → **Runtime** variables and secrets, the section at the top, as a **Secret**: not the Variables and Secrets section further down, under Build, which only the build sees, where it leaves the form answering "unavailable" (corpusmedix, 2026-12-01); and the inbox under Email Routing → **Destination Addresses**, never Email Routing's Onboard Domain, which takes the domain's MX records from its email provider.
 
 In the site's repo:
 
-5. The site's `src/lib/contact.ts`: `SITE_KEY` becomes the widget's site key.
-6. `astro.config.mjs` has `contactForm: true`, and `wrangler.jsonc` lists `/api/contact` in `run_worker_first` and has the bindings block: the owner's inbox (in both `destination_address` and `CONTACT_TO`: if they differ, every send is refused), the sender on `forms.<domain>`, and a rate-limit `namespace_id` no other Worker in the account uses.
-7. `pnpm check:routing`, push, then send a real message from the draft and reply to it: it should arrive from "Website contact form" at `website@forms.<domain>`, and Reply should go to the sender.
+4. `astro.config.mjs` has `contactForm: true`, and `wrangler.jsonc` lists `/api/contact` in `run_worker_first` and has the bindings block: the owner's inbox (in both `destination_address` and `CONTACT_TO`: if they differ, every send is refused), the sender, and a rate-limit `namespace_id` no other Worker in the account uses.
+5. `pnpm check:routing`, push, then send a real message from the draft and reply to it: it should arrive from "Website contact form" at the sender, and Reply should go to the person who wrote.
 
 Branch previews get none of the bindings (the adapter writes their `previews` block itself), so a preview's form answers "unavailable".
 
