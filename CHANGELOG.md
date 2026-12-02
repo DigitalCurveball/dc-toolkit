@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.0 (2026-12-02)
 
 - **A Content Security Policy on every site** (`CSP`, exported; README, "defineSite()"), through Astro's `security.csp`: Astro's hashes, the site's own files, Turnstile and Cloudflare's analytics; style attributes allowed; `blob:` workers and images for the motion library; no objects, no `<base>`, forms only to the site. Middleware leaves the editor (`/keystatic`) out of it, where Keystatic's interface was unstyled under it. Checked before release on digitalcurveball.com's build: every page loaded, scrolled through and pointed at with no violation, Turnstile loading, and the editor's sign-in styled with the middleware and unstyled without it. A site that needs another source spreads `CSP` into its own `security`.
 - **`dc-qa` fails a page whose Content Security Policy refuses anything as it loads.** Its motion checks bypass the policy, since they hide text with a `<style>` of their own to measure what is behind it.
