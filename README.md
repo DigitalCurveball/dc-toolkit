@@ -308,4 +308,4 @@ Tests in `test/brand.test.mjs`, the letter's and the lettering's on a variable W
 3. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
 4. Commit, then `git tag vX.Y.Z && git push origin main vX.Y.Z`.
 
-A site with Renovate receives it in one pull request, which moves the `github:` dependency and the QA workflow's `@vX.Y.Z` together and is checked by QA before it is merged. A site without Renovate is bumped by hand: both refs in one commit, then its gate.
+A site with Renovate receives it in one pull request, which moves the `github:` dependency and the QA workflow's `@vX.Y.Z` together and is checked by QA before it is merged. A site without Renovate is bumped by hand: the dependency and every workflow's `@vX.Y.Z` (`qa.yml` and `heic.yml`) in one commit, then its gate.
